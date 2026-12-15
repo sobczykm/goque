@@ -1,30 +1,11 @@
-package main
+package server
 
 import (
 	"fmt"
-	"log"
 	"net/http"
+
+	"github.com/sobczykm/goque/queue"
 )
-
-type Queue struct {
-	name         string
-	pendingTasks int
-}
-type Server struct {
-	queues map[string]Queue
-}
-
-func main() {
-	fmt.Println("this is a go queue")
-	mux := http.NewServeMux()
-	s := Server{queues: make(map[string]Queue)}
-	mux.HandleFunc("GET /queues", s.getQueues)
-	mux.HandleFunc("GET /add/{id}", s.addQueue)
-	err := http.ListenAndServe(":8080", mux)
-	if err != nil {
-		log.Fatal("Damn it's gone...")
-	}
-}
 
 func (s *Server) getQueues(w http.ResponseWriter, r *http.Request) {
 	fmt.Println("List of queues:")
@@ -42,7 +23,7 @@ func (s *Server) addQueue(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte("But this queue already existis........"))
 		return
 	}
-	s.queues[id] = Queue{name: id}
+	s.queues[id] = queue.New(id)
 	w.WriteHeader(200)
 	w.Write([]byte("List of queues:"))
 
